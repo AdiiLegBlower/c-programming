@@ -1,0 +1,4 @@
+Ex 2.6: 
+1. Clear the selected region in x
+11000111
+2. create the mask for y
