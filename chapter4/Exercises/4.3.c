@@ -1,0 +1,210 @@
+#include <stdio.h>
+#include <ctype.h>
+#include <math.h>
+#define MAX 100
+#define NUMBER '0'
+
+
+int top = 0;
+double stack[100] = {};
+
+void push(double n){
+    if (top == MAX){
+        printf("Stack is full\n");
+        return;
+    }
+    else {
+        stack[top++] = n; 
+    }
+}
+
+double pop(){
+    double val;
+    if (top <= 0){
+        printf("Stack is empty\n");
+        return 0;
+    }
+    else {
+        val = stack[--top];
+    }
+
+    return val;
+}
+
+#define BUFF 100
+int buffer[BUFF] = {};
+int bufp = 0;
+
+int getcha(){
+    return (bufp > 0 ? buffer[--bufp] : getchar());
+}
+
+void ungetcha(int c){
+    if (bufp == BUFF){
+        printf("Buffer is full\n");
+        return;
+    }
+
+    buffer[bufp++] = c;
+}
+
+int gettop(char s[]){
+    int c, i;
+    int isNeg = 0;
+    while ((s[0] = c = getcha()) == ' ' || c  == '\t'){};
+
+    s[1] = '\0';
+
+    if (c == '-'){
+        isNeg = 1;
+        
+    }
+
+    if(!isdigit(c) && c != '.'){
+        return c;
+    }
+
+    i = 0;
+
+    if(isdigit(c))
+        while (isdigit(s[++i] = c = getcha())){};
+
+    if(c == '.'){
+        while (isdigit(s[++i] = c = getcha())){};
+    }
+
+    s[i] = '\0';
+    
+    if(c != EOF){
+        ungetcha(c);
+    }
+
+    return NUMBER;
+}
+
+double ato_f(char s[]){
+    double value = 0.0, power = 1;
+    int i;
+
+    for (i = 0; isspace(s[i]); i++){};
+
+    int sign = (s[i] == '-' ? -1 : 1);
+
+    if (s[i] == '-' || s[i] == '+') i++;
+
+    while (isdigit(s[i]))
+    {
+        value = value * 10 + (s[i] - '0');
+        i++;
+    }
+
+    if(s[i] == '.') {
+        i++;
+        while (isdigit(s[i]))
+        {
+            value = value * 10 + (s[i++] - '0');
+            power *= 10;
+        }
+    }
+
+
+    if (s[i] == 'e' || s[i] == 'E'){
+        i++;
+        if(s[i] == '-'){
+            i++;
+        int num = 0;
+         while (isdigit(s[i]))
+        {
+            num = num * 10 + (s[i++] - '0');
+        }
+
+        for (int j = 0; j < num; j++){
+            power *= 10;
+        }
+        i++;
+    }
+    else if(s[i] == '+'){
+        i++;
+        int num = 0;
+         while (isdigit(s[i]))
+        {
+            num = num * 10 + (s[i++] - '0');
+        }
+
+        for (int j = 0; j < num; j++){
+            power /= 10;
+        }
+    }
+    else {
+        int num = 0;
+         while (isdigit(s[i]))
+        {
+            num = num * 10 + (s[i++] - '0');
+        }
+
+        for (int j = 0; j < num; j++){
+            power /= 10;
+        }
+    }
+
+    }
+
+    
+    return sign * value/power;
+}
+
+int main(){
+    char stri[MAX];
+    int c;
+    while ((c = gettop(stri)) != EOF)
+    {
+        switch (c)
+        {
+        case NUMBER:
+            push(ato_f(stri));
+            break;
+
+        case '+':
+            push(pop() + pop());
+            break;
+
+        case '*':
+            push(pop() * pop());
+            break;
+
+        case '/':{
+            double Num = pop();
+            if (Num != 0)
+            push(pop()/Num);
+            else 
+            printf("Divison by 0 is not defined\n");
+            break;
+
+        }
+
+        case '%':{
+            double Num = pop();
+            if (Num != 0.0)
+            push(fmod(pop(), Num)); 
+            else 
+            printf("Divison by 0 is not defined\n");
+            break;
+        }
+            
+        case '-':{
+            double Num = pop();
+            push(pop() - Num);
+            break;
+        }
+            
+        
+        case '\n':
+            printf("The result: \t %.8lf\n", pop());
+            break;
+        
+        default:
+            break;
+        }
+        
+    }
+}
